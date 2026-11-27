@@ -1,0 +1,324 @@
+@import "tailwindcss";
+
+/* ───────── Design tokens (RULES.md §1.4) ───────── */
+@theme {
+  --color-bg: #07070b;
+  --color-surface: #0f0f17;
+  --color-elevated: #161622;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-text: #ededf2;
+  --color-muted: #9a9ab0;
+  --color-accent: #7c5cff;
+  --color-accent-2: #22d3ee;
+  --color-accent-3: #f472b6;
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 30s) linear infinite;
+  --animate-border-spin: border-spin 4s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes border-spin {
+    to {
+      --angle: 360deg;
+    }
+  }
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ───────── Base ───────── */
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 70%, transparent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+}
+
+/* ───────── Utilities ───────── */
+@utility section {
+  position: relative;
+  margin-inline: auto;
+  max-width: 1200px;
+  padding-inline: 1.5rem;
+  padding-block: 7rem;
+  @media (min-width: 768px) {
+    padding-inline: 2.5rem;
+    padding-block: 9rem;
+  }
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gradient-signature {
+  background-image: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+}
+
+@utility glass {
+  background: color-mix(in oklab, var(--color-surface) 60%, transparent);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid var(--color-border);
+}
+
+@utility hairline {
+  border: 1px solid var(--color-border);
+}
+
+@utility glow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-accent) 40%, transparent),
+    0 10px 40px -10px color-mix(in oklab, var(--color-accent) 60%, transparent);
+}
+
+/* Fixed film-grain overlay */
+@utility grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Ambient background blobs */
+.ambient {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.ambient::before,
+.ambient::after {
+  content: "";
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 9999px;
+  filter: blur(120px);
+  opacity: 0.12;
+}
+.ambient::before {
+  top: -20vmax;
+  left: -15vmax;
+  background: radial-gradient(circle, var(--color-accent), transparent 65%);
+}
+.ambient::after {
+  bottom: -25vmax;
+  right: -15vmax;
+  background: radial-gradient(circle, var(--color-accent-2), transparent 65%);
+}
+
+/* Button shine sweep */
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out-expo);
+  pointer-events: none;
+}
+.btn-shine:hover::after {
+  transform: translateX(120%);
+}
+
+/* Animated conic gradient border */
+.gradient-border {
+  position: relative;
+  border-radius: 1.25rem;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    var(--color-accent) 80deg,
+    var(--color-accent-2) 160deg,
+    transparent 240deg,
+    transparent 360deg
+  );
+  animation: var(--animate-border-spin);
+}
+
+/* Marquee */
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Hero helpers */
+@keyframes scroll-dot {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+.scroll-dot {
+  animation: scroll-dot 1.8s var(--ease-out-expo) infinite;
+}
+
+/* ───────── Reduced motion ───────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom cursor: hide native cursor except on form fields */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none;
+  }
+  html.has-custom-cursor :is(input, textarea, select, [contenteditable="true"]) {
+    cursor: auto;
+  }
+}
+
+/* Hero load-in (pure CSS so it runs before/without JS) */
+@keyframes hero-rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-char {
+  animation: hero-rise 1s var(--ease-out-expo) both;
+  animation-delay: calc(0.15s + var(--delay, 0s));
+}
+.hero-fade {
+  animation: hero-fade 0.9s var(--ease-out-expo) both;
+  animation-delay: var(--delay, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-char,
+  .hero-fade {
+    animation-delay: 0s !important;
+  }
+}
+
+/* Contact headline: gradient sweeps across each word on hover (per word: background-clip on the parent breaks with transformed children) */
+.contact-heading h2 > span > span {
+  /* First third = gradient (hover end state), last third = plain text (rest state). */
+  background-image: linear-gradient(100deg, #7c5cff 0%, #22d3ee 30%, var(--color-text) 45%, var(--color-text) 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 1.2s var(--ease-out-expo);
+}
+.contact-heading h2:hover > span > span {
+  background-position: 0% 0;
+}
+
+/* ───────── Preloader (task 12) ───────── */
+html[data-intro="done"] #preloader {
+  display: none;
+}
+/* Hold the hero's CSS entrance until the intro wipes away. */
+html[data-intro="pending"] :is(.hero-char, .hero-fade) {
+  animation-play-state: paused;
+}
+/* Failsafe: the overlay never covers the page for more than ~3s, even if JS hydrates late or never. */
+@keyframes preloader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html[data-intro="pending"] #preloader {
+  animation: preloader-failsafe 0.3s ease-in 2.75s forwards;
+}

@@ -1,0 +1,145 @@
+/* ───── Education tile: grid pattern + light sweep ───── */
+.grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 20%, transparent 75%);
+  animation: grid-drift 18s linear infinite;
+}
+
+@keyframes grid-drift {
+  to {
+    background-position: 32px 32px;
+  }
+}
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: -50% auto -50% 0;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in oklab, var(--color-accent-2) 14%, transparent),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-12deg);
+  animation: sweep 7s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes sweep {
+  0%,
+  15% {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  70%,
+  100% {
+    transform: translateX(320%) skewX(-12deg);
+  }
+}
+
+/* ───── Flip cards ───── */
+.flip {
+  position: relative;
+  perspective: 1000px;
+  height: 100%;
+  min-height: 9.5rem;
+}
+
+.inner {
+  position: relative;
+  height: 100%;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.flip[data-flipped="true"] .inner,
+.flip:has(:focus-visible) .inner {
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flip:hover .inner {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Reduced motion: no flip — back content sits below the front. */
+@media (prefers-reduced-motion: reduce) {
+  .flip,
+  .inner {
+    min-height: 0;
+    height: auto;
+  }
+  .inner,
+  .flip[data-flipped="true"] .inner,
+  .flip:has(:focus-visible) .inner,
+  .flip:hover .inner {
+    transform: none;
+  }
+  .face {
+    position: relative;
+    inset: auto;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+  }
+  .back {
+    transform: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-top: 0;
+  }
+  .front {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .toggle,
+  .hint {
+    display: none;
+  }
+  .grid,
+  .sweep::after {
+    animation: none;
+  }
+}
+
+/* ───── Marquee outlined text ───── */
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
+  background-image: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition:
+    background-size 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    -webkit-text-stroke-color 0.4s;
+}
+.outline:hover {
+  background-size: 100% 100%;
+  -webkit-text-stroke-color: transparent;
+}
